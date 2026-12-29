@@ -32,3 +32,13 @@ Création du fichier Jenkinsfile
     Lorsque vous avez terminé de configurer votre projet Jenkins et votre fichier Jenkinsfile, déclenchez la pipeline en appuyant sur le bouton de construction dans l'interface Jenkins.
 
     Jenkins exécutera alors les étapes de la pipeline, y compris le déploiement de votre application avec Ansible.
+
+# Configuration des secrets (Ansible Vault)
+
+Les mots de passe MariaDB ne sont plus stockés en clair dans le dépôt (le fichier `.my.cnf` versionné a été retiré). Ils sont lus depuis un fichier Ansible Vault local, jamais commité :
+
+1. Copiez `vars/vault.yml.example` vers `vars/vault.yml` et remplacez les valeurs `CHANGE_ME` par de vrais mots de passe (nouveaux, les anciens ayant été exposés dans l'historique Git).
+2. Chiffrez le fichier : `ansible-vault encrypt vars/vault.yml`
+3. Lancez le playbook avec le mot de passe du vault, par exemple : `ansible-playbook -i hosts.yml playbook.yml --ask-vault-pass`
+
+Le fichier `vars/vault.yml`, ainsi que `.my.cnf` et les fichiers `.env*`, sont ignorés par Git (voir `.gitignore`). Le `.my.cnf` déployé sur le serveur est généré par Ansible à partir de `vault_mariadb_root_password`, avec les droits `0600`.

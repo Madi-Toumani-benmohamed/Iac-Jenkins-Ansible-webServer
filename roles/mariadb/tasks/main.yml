@@ -3,23 +3,36 @@
 
 - name: install mariadb
   yum:
-   name: " {{ item }} "
-   state: present
+    name: "{{ item }}"
+    state: present
   loop:
-   - mariadb-server
-   - python2-PyMySQL.noarch
+    - mariadb-server
+    - python2-PyMySQL.noarch
+
 - name: activation mariadb
   systemd:
-   name: mariadb
-   state: started
-   enabled: yes
-- name: ajout .my.cnf conf mariadb
+    name: mariadb
+    state: started
+    enabled: yes
+
+# Le mot de passe root vient d'Ansible Vault (vars/vault.yml, non commité),
+# plus d'un fichier .my.cnf versionné en clair.
+- name: génération du .my.cnf root depuis le vault
   copy:
-   src: .my.cnf
-   dest: /root/.my.cnf
-- name: Ajout du user mariadb 'ludo' avec  password '12345'  et tout privileges
+    content: |
+      [client]
+      user=root
+      password={{ vault_mariadb_root_password }}
+    dest: /root/.my.cnf
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: ajout du user mariadb applicatif avec tous les privilèges
   mysql_user:
-   name: ludo
-   password: 12345
-   priv: '*.*:ALL'
-   state: present
+    name: ludo
+    password: "{{ vault_mariadb_user_password }}"
+    priv: '*.*:ALL'
+    state: present
+  no_log: true

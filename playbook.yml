@@ -1,8 +1,8 @@
 ---
-
 - hosts: 172.25.18.46
-  
+  vars_files:
+    - vars/vault.yml
   roles:
     - roles/nginx
     - roles/php
-    - roles/mariadb  
+    - roles/mariadb
