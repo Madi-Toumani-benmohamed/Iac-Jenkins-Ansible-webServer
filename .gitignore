@@ -1,0 +1,13 @@
+# Secrets — jamais en clair dans le dépôt
+vars/vault.yml
+.my.cnf
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+.vault_pass*
+*.vault_pass
